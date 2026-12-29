@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Three Tier DevOps Application NAGPUR MERI JAAN</title>
+</head>
+<body>
+    <h1>Three Tier DevOps Application</h1>
+
+    <button onclick="loadStudents()">Load Students</button>
+
+    <h2>Students</h2>
+    <div id="students"></div>
+
+    <script>
+        async function loadStudents() {
+            try {
+                const response = await fetch("/api/students");
+                const students = await response.json();
+
+                const output = document.getElementById("students");
+
+                output.innerHTML = "";
+
+                students.forEach(student => {
+                    output.innerHTML += `
+                        <p>
+                            ID: ${student.id}<br>
+                            Name: ${student.name}<br>
+                            Course: ${student.course}
+                        </p>
+                        <hr>
+                    `;
+                });
+
+            } catch (error) {
+                document.getElementById("students").innerText =
+                    "Failed to load students.";
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

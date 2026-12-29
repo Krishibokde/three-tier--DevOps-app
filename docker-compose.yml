@@ -1,0 +1,51 @@
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-container
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+             condition: service_healthy
+
+  backend:
+    build: ./backend
+    container_name: backend-container
+    environment:
+      DB_HOST: db
+      DB_USER: app_user
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: devops_app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  db:
+    image: mysql:8
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: devops_app
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mysql_data:
+    external: true
+    name: mysql_data
+
